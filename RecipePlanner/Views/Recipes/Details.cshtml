@@ -1,0 +1,82 @@
+﻿@model RecipePlanner.Models.Recipe
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>Recipe</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">Категория</dt>
+        <dd class="col-sm-10">@Html.DisplayFor(model => model.Category!.Name)</dd>
+
+        <dt class="col-sm-2">Описание</dt>
+        <dd class="col-sm-10">@Html.DisplayFor(model => model.Description)</dd>
+
+        <dt class="col-sm-2">Снимка</dt>
+        <dd class="col-sm-10">
+            @if (!string.IsNullOrEmpty(Model.ImagePath))
+            {
+                <img src="@Model.ImagePath" alt="@Model.Name" style="max-width: 400px; max-height: 300px;" />
+            }
+            else
+            {
+                <span class="text-muted">Няма снимка</span>
+            }
+        </dd>
+
+        <dt class="col-sm-2">Съставки</dt>
+        <dd class="col-sm-10">
+            @if (Model.RecipeIngredients != null && Model.RecipeIngredients.Any())
+            {
+                <ul>
+                    @foreach (var ri in Model.RecipeIngredients)
+                    {
+                        <li><strong>@ri.Quantity</strong> @ri.Ingredient?.Name</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <span class="text-muted">Няма добавени съставки</span>
+            }
+        </dd>
+
+        <dt class="col-sm-2">Стъпки</dt>
+        <dd class="col-sm-10">
+            @if (!string.IsNullOrWhiteSpace(Model.Instructions))
+            {
+                <ol>
+                    @foreach (var step in Model.Instructions.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        <li>@step.Trim()</li>
+                    }
+                </ol>
+            }
+        </dd>
+    </dl>
+</div>
+<div>
+    <div class="my-3">
+        @{
+            var favIds = Context.Session.GetFavorites();
+            bool isFav = favIds.Contains(Model!.Id);
+        }
+        <form asp-controller="Favorites" asp-action="@(isFav ? "Remove" : "Add")" method="post" class="d-inline">
+            <input type="hidden" name="id" value="@Model.Id" />
+            @if (isFav)
+            {
+                <button type="submit" class="btn btn-warning">★ Премахни от любими</button>
+            }
+            else
+            {
+                <button type="submit" class="btn btn-outline-warning">☆ Добави в любими</button>
+            }
+        </form>
+    </div>
+    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div>

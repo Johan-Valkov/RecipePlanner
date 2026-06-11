@@ -1,0 +1,85 @@
+﻿@model RecipePlanner.Models.Recipe
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<h4>Recipe</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="form-group">
+                <label asp-for="Name" class="control-label"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Description" class="control-label"></label>
+                <input asp-for="Description" class="form-control" />
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Instructions" class="control-label"></label>
+                <input asp-for="Instructions" class="form-control" />
+                <span asp-validation-for="Instructions" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label class="control-label">Снимка</label>
+                <input type="file" name="imageFile" accept="image/*" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CategoryId" class="control-label"></label>
+                <select asp-for="CategoryId" class ="form-control" asp-items="ViewBag.CategoryId"></select>
+            </div>
+            <div class="form-group mb-3">
+                <label class="control-label">Съставки</label>
+                <div id="ingredients-list">
+                    <div class="row mb-2 ingredient-row">
+                        <div class="col-3">
+                            <input type="text" name="ingredientQuantities" class="form-control" placeholder="200г" />
+                        </div>
+                        <div class="col-7">
+                            <input type="text" name="ingredientNames" class="form-control" placeholder="брашно" />
+                        </div>
+                        <div class="col-2">
+                            <button type="button" class="btn btn-outline-danger remove-ingredient">×</button>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" id="add-ingredient" class="btn btn-outline-primary btn-sm mt-2">+ Добави съставка</button>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        document.getElementById('add-ingredient').addEventListener('click', function () {
+            const list = document.getElementById('ingredients-list');
+            const first = list.querySelector('.ingredient-row');
+            const clone = first.cloneNode(true);
+            clone.querySelectorAll('input').forEach(i => i.value = '');
+            list.appendChild(clone);
+        });
+
+        document.getElementById('ingredients-list').addEventListener('click', function (e) {
+            if (e.target.classList.contains('remove-ingredient')) {
+                const rows = document.querySelectorAll('.ingredient-row');
+                if (rows.length > 1) e.target.closest('.ingredient-row').remove();
+            }
+        });
+    </script>
+}

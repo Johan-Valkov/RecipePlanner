@@ -1,0 +1,57 @@
+﻿@model RecipePlanner.Models.ViewModels.HomeIndexViewModel
+@{
+    ViewData["Title"] = "Начало";
+}
+
+<div class="bg-light p-5 rounded-3 mb-5 text-center">
+    <h1 class="display-4 fw-bold">Recipe Planner</h1>
+    <p class="lead">Твоята кулинарна колекция – подреждай рецепти по категории, добавяй любими и планирай менюто си.</p>
+    <a class="btn btn-primary btn-lg mt-3" asp-controller="Recipes" asp-action="Browse">Разгледай всички рецепти</a>
+</div>
+
+<h2 class="mb-4">Категории</h2>
+<div class="row g-3 mb-5">
+    @foreach (var cat in Model.Categories)
+    {
+        <div class="col-6 col-md-3">
+            <a class="text-decoration-none"
+                   asp-controller="Recipes" asp-action="Browse" asp-route-categoryId="@cat.Id">
+                <div class="card h-100 text-center shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title text-dark mb-0">@cat.Name</h5>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+<h2 class="mb-4">Последно добавени рецепти</h2>
+@if (!Model.LatestRecipes.Any())
+{
+    <p class="text-muted">Все още няма добавени рецепти.</p>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var r in Model.LatestRecipes)
+        {
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    @if (!string.IsNullOrEmpty(r.ImagePath))
+                    {
+                        <img src="@r.ImagePath" class="card-img-top" style="height: 200px; object-fit: cover;" alt="@r.Name" />
+                    }
+                    <div class="card-body">
+                        <span class="badge bg-secondary mb-2">@r.Category?.Name</span>
+                        <h5 class="card-title">@r.Name</h5>
+                        <p class="card-text text-muted small">@r.Description</p>
+                    </div>
+                    <div class="card-footer bg-white border-0">
+                        <a class="btn btn-outline-primary btn-sm" asp-controller="Recipes" asp-action="Details" asp-route-id="@r.Id">Виж рецептата</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

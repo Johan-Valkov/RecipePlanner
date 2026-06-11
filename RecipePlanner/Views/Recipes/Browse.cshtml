@@ -1,0 +1,63 @@
+﻿@model IEnumerable<RecipePlanner.Models.Recipe>
+@{
+    ViewData["Title"] = "Рецепти";
+    var categories = ViewData["Categories"] as List<RecipePlanner.Models.Category> ?? new();
+    var selectedId = ViewData["SelectedCategoryId"] as int?;
+    var searchTerm = ViewData["Search"] as string;
+}
+
+<h1 class="mb-4">Рецепти</h1>
+
+@if (!string.IsNullOrWhiteSpace(searchTerm))
+{
+    <div class="alert alert-info d-flex justify-content-between align-items-center">
+        <span>Резултати от търсене за: <strong>@searchTerm</strong> (@Model.Count() намерени)</span>
+        <a class="btn btn-sm btn-outline-secondary" asp-action="Browse">Изчисти търсенето</a>
+    </div>
+}
+
+<div class="mb-4">
+    <a class="btn btn-sm @(selectedId == null ? "btn-primary" : "btn-outline-primary")"
+       asp-action="Browse" asp-route-search="@searchTerm">Всички</a>
+    @foreach (var cat in categories)
+    {
+        <a class="btn btn-sm @(selectedId == cat.Id ? "btn-primary" : "btn-outline-primary")"
+           asp-action="Browse" asp-route-categoryId="@cat.Id" asp-route-search="@searchTerm">@cat.Name</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    @if (!string.IsNullOrWhiteSpace(searchTerm))
+    {
+        <p class="text-muted">Няма резултати за „@searchTerm".</p>
+    }
+    else
+    {
+        <p class="text-muted">Няма рецепти в тази категория.</p>
+    }
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var r in Model)
+        {
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    @if (!string.IsNullOrEmpty(r.ImagePath))
+                    {
+                        <img src="@r.ImagePath" class="card-img-top" style="height: 200px; object-fit: cover;" alt="@r.Name" />
+                    }
+                    <div class="card-body">
+                        <span class="badge bg-secondary mb-2">@r.Category?.Name</span>
+                        <h5 class="card-title">@r.Name</h5>
+                        <p class="card-text text-muted small">@r.Description</p>
+                    </div>
+                    <div class="card-footer bg-white border-0">
+                        <a class="btn btn-outline-primary btn-sm" asp-action="Details" asp-route-id="@r.Id">Виж рецептата</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

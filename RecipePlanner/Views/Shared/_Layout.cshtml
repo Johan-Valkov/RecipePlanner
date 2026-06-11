@@ -1,0 +1,89 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - RecipePlanner</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/RecipePlanner.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">RecipePlanner</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Index">Начало</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Recipes" asp-action="Browse">Рецепти</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Favorites" asp-action="Index">
+                                Любими
+                                @{
+                                    var favCount = Context.Session.GetFavorites().Count;
+                                }
+                                @if (favCount > 0)
+                                {
+                                    <span class="badge bg-danger">@favCount</span>
+                                }
+                            </a>
+                        </li>
+                    </ul>
+
+                    <form class="d-flex me-3" asp-controller="Recipes" asp-action="Browse" method="get" role="search">
+                        <input class="form-control form-control-sm me-2" type="search" name="search"
+                               placeholder="Търси рецепта или съставка..."
+                               value="@Context.Request.Query["search"]" />
+                        <button class="btn btn-sm btn-outline-primary" type="submit">Търси</button>
+                    </form>
+
+                    <ul class="navbar-nav">
+                        @if (Context.Session.IsAdmin())
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-muted small" asp-controller="Recipes" asp-action="Index">Админ: Рецепти</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-muted small" asp-controller="Categories" asp-action="Index">Админ: Категории</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-danger small" asp-controller="Admin" asp-action="Logout">Изход</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-muted small" asp-controller="Admin" asp-action="Login">Вход</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2026 - RecipePlanner - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
